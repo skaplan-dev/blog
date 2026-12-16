@@ -12,11 +12,14 @@ type Props = {
   description?: string;
   /** Canonical path, if this page duplicates another (the home page is /about/). */
   canonical?: string;
+  /** Skip the title bar when the page sets its own h1 (the About page leads with the name). */
+  bare?: boolean;
 };
-const { title, page, note, docTitle = title, description, canonical } = Astro.props;
+const { title, page, note, docTitle = title, description, canonical, bare = false } = Astro.props;
 ---
 
 <Base title={docTitle} description={description} canonical={canonical} current={{ kind: 'page', page }}>
+  {!bare && (
   <div class="box">
 <table class="page-head">
     <tbody>
@@ -27,7 +30,8 @@ const { title, page, note, docTitle = title, description, canonical } = Astro.pr
     </tbody>
   </table>
 </div>
-  <div class="page-body">
+  )}
+  <div class={bare ? 'page-body bare' : 'page-body'}>
     <slot />
   </div>
 </Base>
@@ -35,6 +39,9 @@ const { title, page, note, docTitle = title, description, canonical } = Astro.pr
 <style>
   .page-body {
     margin-top: 16px;
+  }
+  .page-body.bare {
+    margin-top: 0;
   }
   .page-body :global(p) {
     max-width: 64ch;

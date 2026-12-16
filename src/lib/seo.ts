@@ -1,9 +1,9 @@
 /* Site-wide SEO and link-preview settings. */
-import { card } from './card';
+import { profile } from './about';
 
 /** The site's name: browser tabs, link previews and the masthead. */
 export const SITE_NAME = 'Seth Was Here';
-export const AUTHOR = card.name;
+export const AUTHOR = profile.name;
 export const DEFAULT_DESCRIPTION =
   'Seth Kaplan: software engineer and TransitMatters co-lead in Greater Boston. Posts and charts about the T.';
 
@@ -32,11 +32,11 @@ const SAME_AS = ['https://github.com/skaplan-dev', 'https://www.linkedin.com/in/
 export const personLd = (site: URL | undefined): Record<string, unknown> => ({
   '@context': 'https://schema.org',
   '@type': 'Person',
-  name: card.name,
+  name: profile.name,
   url: site?.href,
-  image: site ? new URL(card.photo, site).href : undefined,
+  image: site ? new URL(profile.photo, site).href : undefined,
   jobTitle: 'Software engineer',
-  homeLocation: { '@type': 'Place', name: card.home },
+  homeLocation: { '@type': 'Place', name: profile.home },
   memberOf: { '@type': 'Organization', name: 'TransitMatters', url: 'https://transitmatters.org' },
   sameAs: SAME_AS,
 });
@@ -52,5 +52,5 @@ export const postLd = (
   datePublished: post.date.toISOString().slice(0, 10),
   url: site ? new URL(post.path, site).href : undefined,
   image: site ? new URL(post.image, site).href : undefined,
-  author: { '@type': 'Person', name: card.name, url: site?.href },
+  author: { '@type': 'Person', name: profile.name, url: site?.href },
 });
