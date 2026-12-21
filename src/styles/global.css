@@ -148,6 +148,20 @@ li {
   align-items: start;
 }
 
+/* One column, no index: the home page. */
+.shell.solo {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 760px;
+  padding-block: 64px;
+}
+
+/* Edge to edge: a page that draws its own frame. */
+.shell.bleed {
+  display: block;
+  max-width: none;
+  padding: 0;
+}
+
 /* ---------- page header row ---------- */
 .page-head td {
   font-size: var(--text-meta);
@@ -235,6 +249,12 @@ li {
     grid-template-columns: minmax(0, 1fr);
     padding: 12px;
     gap: 16px;
+  }
+  .shell.solo {
+    padding: 32px 16px;
+  }
+  .shell.bleed {
+    padding: 0;
   }
   .page-head .wide {
     display: none;

@@ -1,0 +1,508 @@
+---
+/* The home page as a strip map. Three lines (career, posts, projects) leave the stripes under the
+   portrait together, fan out, and each runs across the page like a door strip: stops spaced along
+   it, names above, notes below. Phones run one line down the left through all three.
+   The tracks are drawn as continuous SVG paths by ./strip.ts, the way the New Train Tracker
+   draws its lines; the stops here sit on top of them. */
+import { profile } from '../lib/about';
+import { LINE_COLORS, type StripLine } from '../lib/home';
+import ContactLinks from './ContactLinks.astro';
+
+type Props = { lines: StripLine[] };
+const { lines } = Astro.props;
+const byId = (id: string) => lines.filter((l) => l.id === id);
+// Top to bottom, matching the stripes under the portrait, so the lines fan out without crossing.
+const order = [...byId('career'), ...byId('posts'), ...byId('projects')];
+---
+
+<div class="d" data-map>
+  <svg class="strip" data-strip aria-hidden="true"></svg>
+
+  <header class="intro">
+    <figure class="portrait">
+      <img src={profile.photo} alt={profile.photoAlt} width="666" height="1000" />
+      <span class="lanes" data-lanes aria-hidden="true">
+        {order.map((line) => <span data-lane={line.id} style={`--c: ${LINE_COLORS[line.color]}`} />)}
+      </span>
+    </figure>
+    <h1>{profile.name}</h1>
+    <p class="lede">{profile.lede}</p>
+    <ContactLinks class="intro-contact" />
+  </header>
+
+  <div class="rows">
+    {
+      order.map((line) => (
+        <section
+          data-line={line.id}
+          class:list={['row', line.id]}
+          style={`--c: ${LINE_COLORS[line.color]}; --n: ${line.stops.length + (line.branch ? 1 : 0)}`}
+          aria-labelledby={`d-${line.id}`}
+        >
+          <h2 id={`d-${line.id}`}>{line.name}</h2>
+          <ol>
+            {line.stops.map((stop) => (
+              <li class={stop.kind}>
+                <h3>{stop.href ? <a href={stop.href}>{stop.name}</a> : stop.name}</h3>
+                <span class="node" data-stop aria-hidden="true" />
+                <div class="under">
+                  {stop.when && <span class="when">{stop.when}</span>}
+                  <p>{stop.note}</p>
+                </div>
+              </li>
+            ))}
+            {line.branch && (
+              <li class="fork">
+                <span class="junction" data-junction aria-hidden="true">
+                  <span>{line.branch.at}</span>
+                </span>
+                {line.branch.until && (
+                  <span class="main-end" data-main-end aria-hidden="true">
+                    <span>{line.branch.until}</span>
+                  </span>
+                )}
+                {line.branch.stops.map((stop) => (
+                  <div class:list={['branch-stop', stop.kind]}>
+                    <span class="node" data-branch-stop aria-hidden="true" />
+                    <div>
+                      <h3>{stop.href ? <a href={stop.href}>{stop.name}</a> : stop.name}</h3>
+                      <div class="under">
+                        {stop.when && <span class="when">{stop.when}</span>}
+                        <p>{stop.note}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </li>
+            )}
+          </ol>
+        </section>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  import { mountStrip } from './strip';
+
+  mountStrip();
+</script>
+
+<style>
+  .d {
+    --track: 10px;
+    --node: 26px;
+    --name-h: 4.25rem; /* room above the track for a two-line stop name */
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(300px, 1fr) minmax(0, 2.6fr);
+    column-gap: 120px; /* the lines fan out across this gap */
+    align-items: center;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 64px 32px 96px;
+    min-height: 100vh;
+  }
+  .strip {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .intro {
+    position: relative;
+  }
+  /* The portrait over three stripes, one per line, each a track wide: the lines start here. */
+  .portrait {
+    width: min(220px, 100%);
+    margin: 0 0 28px;
+  }
+  .portrait img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 25%;
+  }
+  .lanes {
+    display: grid;
+    gap: 3px;
+    padding-top: 3px;
+  }
+  .lanes span {
+    height: var(--track);
+    background: var(--c);
+  }
+
+  h1 {
+    font-size: clamp(3rem, 1rem + 4vw, 5rem);
+    line-height: 0.92;
+    letter-spacing: -0.04em;
+  }
+  .lede {
+    margin-top: 20px;
+    font-size: var(--text-lead);
+    line-height: 1.35;
+    max-width: 26ch;
+  }
+  /* the icons' own padding lines their glyphs up with the text edge */
+  .intro :global(.intro-contact) {
+    margin: 14px 0 0 -10px;
+  }
+
+  .rows {
+    display: grid;
+    gap: 56px;
+  }
+  .row {
+    position: relative;
+  }
+  h2 {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-size: var(--text-label);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--c);
+    filter: brightness(0.85);
+  }
+  ol {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    padding-top: 2rem;
+  }
+  li {
+    position: relative;
+    display: grid;
+    grid-template-rows: var(--name-h) var(--node) auto;
+    padding-right: 20px;
+  }
+  h3 {
+    align-self: end;
+    padding-bottom: 10px;
+    font-size: 1.125rem;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+  .posts h3 {
+    font-size: 1.5rem;
+    letter-spacing: -0.025em;
+  }
+  h3 a {
+    text-decoration: none;
+  }
+  h3 a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .planned h3 {
+    color: var(--mute);
+    font-weight: 400;
+  }
+  .node {
+    position: relative;
+    z-index: 1;
+    width: var(--node);
+    height: var(--node);
+    border-radius: 50%;
+    background: var(--paper);
+    border: 6px solid var(--c);
+    transition: scale 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  li:last-child:not(.planned) .node {
+    background: var(--c);
+    box-shadow: inset 0 0 0 4px var(--paper);
+  }
+  .planned .node {
+    border-style: dashed;
+    border-width: 4px;
+  }
+  li:has(a:hover) .node {
+    scale: 1.25;
+  }
+  .under {
+    padding-top: 10px;
+    font-size: var(--text-meta);
+    line-height: 1.4;
+  }
+  .when {
+    display: block;
+    font-weight: 700;
+  }
+  .under p {
+    color: var(--mute);
+    max-width: 30ch;
+  }
+
+  /* ---- a branch off the end of a line (career: TransitMatters alongside HubSpot) ----
+     The main line runs on through this column to a crossbar in the year the earlier role ended;
+     a junction just before the column marks the year the branch split off, and the branch drops
+     to a lower lane for its own stops. */
+  .fork {
+    --drop: 56px; /* how far below the main line the branch runs */
+    display: block;
+    padding-top: calc(var(--name-h) + var(--node) + var(--drop) - var(--node) / 2);
+  }
+  .junction,
+  .main-end {
+    position: absolute;
+    z-index: 1;
+    top: calc(var(--name-h) + var(--node) / 2);
+  }
+  .junction {
+    left: -34px;
+    width: 18px;
+    height: 18px;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 4px solid var(--c);
+  }
+  .main-end {
+    left: 62%;
+    width: 8px;
+    height: 30px;
+    translate: -50% -50%;
+    background: var(--c);
+  }
+  .junction span,
+  .main-end span {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    translate: -50% 0;
+    font-size: var(--text-meta);
+    font-weight: 700;
+  }
+  .main-end span {
+    bottom: calc(100% + 4px);
+    color: var(--mute);
+  }
+  .branch-stop {
+    display: grid;
+    grid-template-columns: var(--node) minmax(0, 1fr);
+    column-gap: 14px;
+    padding-left: 56px;
+  }
+  .branch-stop h3 {
+    align-self: auto;
+    padding: 1px 0 0;
+  }
+  .branch-stop .under {
+    padding-top: 4px;
+  }
+  /* the branch's last stop is its terminus */
+  .branch-stop:last-child:not(.planned) .node {
+    background: var(--c);
+    box-shadow: inset 0 0 0 4px var(--paper);
+  }
+  .branch-stop:has(a:hover) .node {
+    scale: 1.25;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .node {
+      transition: none;
+    }
+  }
+
+  /* ---- Stacked (phones and tablets): one line down the left, from the portrait's stripes,
+     through posts, career and projects. Each section's name is a sign on the line where its
+     color begins, and a branch takes a short side track. ---- */
+  @media (max-width: 1100px) {
+    .d {
+      --rail: var(--node); /* the line's column */
+      --gutter: 16px;
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 0;
+      padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 72px
+        max(16px, env(safe-area-inset-left));
+    }
+
+    /* Portrait and name side by side, so the first screen reaches the first post. */
+    .intro {
+      display: grid;
+      grid-template-columns: 112px minmax(0, 1fr);
+      column-gap: 18px;
+      align-items: end;
+      padding-bottom: 36px;
+    }
+    .portrait {
+      grid-row: 1 / span 3;
+      width: auto;
+      margin: 0;
+      align-self: start;
+    }
+    .intro h1 {
+      font-size: clamp(2.25rem, 1.2rem + 5vw, 3.5rem);
+      line-height: 0.9;
+    }
+    .intro .lede {
+      margin-top: 10px;
+      font-size: var(--text-body);
+      line-height: 1.35;
+    }
+    .intro :global(.intro-contact) {
+      margin: 6px 0 -10px -10px;
+    }
+
+    .rows {
+      gap: 32px;
+    }
+    .posts {
+      order: -1;
+    }
+
+    /* The section's name, as a sign sitting on the line where its color starts. */
+    h2 {
+      position: relative;
+      z-index: 1;
+      justify-self: start;
+      width: fit-content;
+      margin: 0 0 20px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--c);
+      color: #fff;
+      filter: none;
+      letter-spacing: 0.1em;
+    }
+
+    ol {
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: 0;
+    }
+    li {
+      grid-template-rows: auto auto;
+      grid-template-columns: var(--rail) minmax(0, 1fr);
+      column-gap: var(--gutter);
+      padding: 0 0 24px;
+    }
+    li:last-child {
+      padding-bottom: 0;
+    }
+    h3,
+    .posts h3 {
+      grid-column: 2;
+      grid-row: 1;
+      align-self: start;
+      padding: 0;
+      font-size: 1.25rem;
+    }
+    .posts h3 {
+      font-size: 1.5rem;
+      line-height: 1.1;
+    }
+    .node {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .posts li .node {
+      margin-top: 2px;
+    }
+    .under {
+      grid-column: 2;
+      padding-top: 4px;
+    }
+    .under p {
+      max-width: 46ch;
+    }
+
+    /* The whole stop answers a tap, not just its name. */
+    h3 a::after {
+      content: '';
+      position: absolute;
+      inset: -6px 0;
+    }
+    li:has(a:active) .node,
+    .branch-stop:has(a:active) .node {
+      scale: 1.2;
+    }
+
+    /* The branch: off the line at its junction year, onto a side track one lane to the right. */
+    .fork {
+      display: block;
+      position: relative;
+      padding: 44px 0 0;
+    }
+    .main-end {
+      display: none;
+    }
+    .junction {
+      display: block;
+      left: calc(var(--rail) / 2);
+      top: 6px;
+      width: 16px;
+      height: 16px;
+      border-width: 4px;
+    }
+    .junction span {
+      bottom: auto;
+      top: 50%;
+      left: calc(100% + 10px);
+      translate: 0 -50%;
+      color: var(--ink);
+    }
+    .branch-stop {
+      position: relative;
+      grid-template-columns: var(--rail) minmax(0, 1fr);
+      column-gap: var(--gutter);
+      padding-left: 30px;
+    }
+    .branch-stop h3,
+    .branch-stop .under {
+      grid-column: auto;
+      grid-row: auto;
+    }
+    .branch-stop h3 {
+      font-size: 1.25rem;
+    }
+  }
+
+  /* Tablets: a bigger portrait, and each stop's name and note side by side, like a timetable row. */
+  @media (min-width: 640px) and (max-width: 1100px) {
+    .d {
+      --gutter: 24px;
+      padding-left: 32px;
+      padding-right: 32px;
+      padding-top: 48px;
+    }
+    .intro {
+      grid-template-columns: 168px minmax(0, 1fr);
+      column-gap: 28px;
+      padding-bottom: 48px;
+    }
+    .intro h1 {
+      font-size: clamp(3.5rem, 2rem + 4vw, 4.5rem);
+    }
+    .intro .lede {
+      font-size: var(--text-lead);
+    }
+    .rows {
+      gap: 44px;
+    }
+    li {
+      grid-template-columns: var(--rail) minmax(0, 1fr) minmax(0, 1.25fr);
+      column-gap: var(--gutter);
+      padding-bottom: 28px;
+    }
+    .under {
+      grid-column: 3;
+      grid-row: 1;
+      padding-top: 3px;
+    }
+    .branch-stop > div {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      column-gap: var(--gutter);
+    }
+    .branch-stop .under {
+      grid-column: auto;
+    }
+  }
+</style>

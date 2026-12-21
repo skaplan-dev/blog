@@ -1,0 +1,57 @@
+---
+/* Email, LinkedIn and GitHub as icon links. Each has a name for screen readers and a tooltip. */
+import { contact } from '../lib/about';
+import mail from '@tabler/icons/outline/mail.svg?raw';
+import linkedin from '@tabler/icons/outline/brand-linkedin.svg?raw';
+import github from '@tabler/icons/outline/brand-github.svg?raw';
+
+type Props = { class?: string };
+const { class: className } = Astro.props;
+const ICONS = { mail, linkedin, github } satisfies Record<(typeof contact)[number]['icon'], string>;
+---
+
+<ul class:list={['contact', className]}>
+  {
+    contact.map((c) => (
+      <li>
+        <a href={c.href} aria-label={c.label} title={c.label}>
+          <span set:html={ICONS[c.icon]} />
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .contact {
+    list-style: none;
+    display: flex;
+    gap: 4px;
+  }
+  a {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: var(--ink);
+    transition: background-color 0.15s ease-out, color 0.15s ease-out;
+  }
+  a:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  span {
+    display: flex;
+  }
+  span :global(svg) {
+    width: 24px;
+    height: 24px;
+    stroke-width: 1.75;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    a {
+      transition: none;
+    }
+  }
+</style>

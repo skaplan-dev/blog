@@ -1,10 +1,12 @@
 ---
-/* The home page shows the About page; /about/ is its canonical URL. */
-import Page from '../layouts/Page.astro';
-import AboutBody from '../components/AboutBody.astro';
+import Base from '../layouts/Base.astro';
+import HomeMap from '../components/HomeMap.astro';
+import { getLines } from '../lib/home';
 import { AUTHOR, SITE_NAME } from '../lib/seo';
+
+const lines = await getLines();
 ---
 
-<Page title="About" docTitle={`${SITE_NAME} · ${AUTHOR}`} page="about" bare canonical="/about/">
-  <AboutBody />
-</Page>
+<Base title={`${SITE_NAME} · ${AUTHOR}`} current={{ kind: 'none' }} index={false} bleed>
+  <HomeMap lines={lines} />
+</Base>

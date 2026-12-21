@@ -1,5 +1,5 @@
 /* Site-wide SEO and link-preview settings. */
-import { profile } from './about';
+import { contact, profile } from './about';
 
 /** The site's name: browser tabs, link previews and the masthead. */
 export const SITE_NAME = 'Seth Was Here';
@@ -9,8 +9,8 @@ export const DEFAULT_DESCRIPTION =
 
 export type ShareImage = { src: string; width: number; height: number; alt: string };
 
-/** The baseball card, used for every page that has no image of its own. A static screenshot of
-    the About cards at 1200×630: re-capture public/og/card.png if the card changes. */
+/** The baseball card, used for every page that has no image of its own: a static 1200×630
+    screenshot of the old About page's cards (the page itself is gone). */
 export const DEFAULT_IMAGE: ShareImage = {
   src: '/og/card.png',
   width: 1200,
@@ -27,7 +27,7 @@ export const postImage = (id: string, title: string, image?: string): ShareImage
   alt: title,
 });
 
-const SAME_AS = ['https://github.com/skaplan-dev', 'https://www.linkedin.com/in/sethkaplan73'];
+const SAME_AS = contact.filter((c) => c.href.startsWith('https://')).map((c) => c.href);
 
 export const personLd = (site: URL | undefined): Record<string, unknown> => ({
   '@context': 'https://schema.org',

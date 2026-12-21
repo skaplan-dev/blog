@@ -1,7 +1,8 @@
 ---
 import { getPosts, postHref } from '../lib/posts';
 import { formatIndexDate } from '../lib/format';
-import { PAGES, type Current } from '../lib/nav';
+import type { Current } from '../lib/nav';
+import ContactLinks from './ContactLinks.astro';
 import { AUTHOR, SITE_NAME } from '../lib/seo';
 import chevron from '@tabler/icons/outline/chevron-down.svg?raw';
 
@@ -19,7 +20,7 @@ const isCurrentPost = (id: string) => current.kind === 'post' && current.id === 
           <td colspan="3">
             <div class="who-row">
               <a href="/">{SITE_NAME}<span>by {AUTHOR}</span></a>
-              {/* Phones only: the post list and page links fold behind this. */}
+              {/* Phones only: the post list and contact links fold behind this. */}
               <button type="button" class="menu" aria-expanded="false" aria-controls="index-posts index-links">
                 Index<span class="chev" set:html={chevron} />
               </button>
@@ -46,18 +47,9 @@ const isCurrentPost = (id: string) => current.kind === 'post' && current.id === 
     </table>
   </div>
 
-  <ul class="box links" id="index-links">
-    {
-      PAGES.map((page) => {
-        const on = current.kind === 'page' && current.page === page.key;
-        return (
-          <li class:list={{ on }}>
-            <a href={page.href} aria-current={on ? 'page' : undefined}>{page.label}</a>
-          </li>
-        );
-      })
-    }
-  </ul>
+  <div class="box links" id="index-links">
+    <ContactLinks />
+  </div>
 </nav>
 
 <script>
@@ -136,30 +128,19 @@ const isCurrentPost = (id: string) => current.kind === 'post' && current.id === 
       transition: none;
     }
   }
-  tr.on td,
-  li.on {
+  tr.on td {
     background: var(--ink);
     color: var(--paper);
   }
-  .posts tr:not(.on):hover td,
-  .links li:not(.on):hover {
+  .posts tr:not(.on):hover td {
     background: var(--hover);
   }
   .links {
-    list-style: none;
-  }
-  .links li + li {
-    border-top: var(--rule);
-  }
-  .links a {
-    padding: 5px 8px;
+    padding: 4px;
   }
 
   /* Touch screens: every nav row is a 44px target. */
   @media (pointer: coarse) {
-    .links a {
-      padding-block: 11px;
-    }
     /* The link, not the cell, takes the height, so the whole row answers a tap. */
     .posts a {
       padding-block: 10px;
@@ -179,19 +160,6 @@ const isCurrentPost = (id: string) => current.kind === 'post' && current.id === 
     .posts th:nth-child(3),
     .posts td:nth-child(3) {
       display: none;
-    }
-    /* One equal column per page link, however many there are. */
-    .links {
-      display: grid;
-      grid-auto-flow: column;
-      grid-auto-columns: 1fr;
-    }
-    .links li + li {
-      border-top: 0;
-      border-left: var(--rule);
-    }
-    .links a {
-      text-align: center;
     }
   }
 

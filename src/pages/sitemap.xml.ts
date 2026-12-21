@@ -1,13 +1,12 @@
-/* sitemap.xml: every canonical page. The home page is left out (its canonical is /about/). */
+/* sitemap.xml: every canonical page: the home page and the posts. */
 import type { APIRoute } from 'astro';
 import { getPosts, postHref } from '../lib/posts';
-import { PAGES } from '../lib/nav';
 import { isoDay } from '../lib/format';
 
 export const GET: APIRoute = async ({ site }) => {
   const posts = await getPosts();
   const entries = [
-    ...PAGES.map((p) => ({ path: p.href, lastmod: undefined })),
+    { path: '/', lastmod: undefined },
     ...posts.map((p) => ({ path: postHref(p), lastmod: isoDay(p.data.date) })),
   ];
   const urls = entries

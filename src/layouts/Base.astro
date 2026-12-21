@@ -21,6 +21,10 @@ type Props = {
   type?: 'website' | 'article';
   /** Structured data for search engines (schema.org JSON-LD). Defaults to the site's Person. */
   jsonLd?: Record<string, unknown>;
+  /** Show the index column. The home page lists the posts itself, so it goes without. */
+  index?: boolean;
+  /** Drop the shell's width and padding so the page can run edge to edge. */
+  bleed?: boolean;
 };
 const {
   title,
@@ -31,6 +35,8 @@ const {
   image = DEFAULT_IMAGE,
   type = 'website',
   jsonLd = personLd(Astro.site),
+  index = true,
+  bleed = false,
 } = Astro.props;
 const pageTitle = title.startsWith(SITE_NAME) ? title : `${title} · ${SITE_NAME}`;
 const url = new URL(canonical, Astro.site);
@@ -71,8 +77,8 @@ const imageUrl = new URL(image.src, Astro.site);
     <slot name="head" />
   </head>
   <body>
-    <div class="shell">
-      <Index current={current} />
+    <div class:list={['shell', { solo: !index, bleed }]}>
+      {index && <Index current={current} />}
       <main>
         <slot />
       </main>
