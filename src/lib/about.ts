@@ -32,36 +32,36 @@ export const projects = [
   {
     name: 'Data Dashboard',
     href: 'https://dashboard.transitmatters.org',
-    blurb: 'How the T is running: travel times, headways, slow zones and ridership.',
+    blurb: 'How the T is running, in charts.',
     group: 'transitmatters',
   },
   {
     name: 'CIP Explorer',
     href: 'https://cip.labs.transitmatters.org',
-    blurb: "Compares editions of the MBTA's Capital Investment Plan: what's new, what was dropped, what's funded.",
+    blurb: "What changed in the MBTA's capital plan.",
     group: 'transitmatters',
   },
   {
     name: 'Shutdown Tracker',
     href: 'https://shutdowns.labs.transitmatters.org',
-    blurb: 'Every planned subway shutdown, past and upcoming, on one calendar.',
+    blurb: 'Every planned subway shutdown.',
     group: 'transitmatters',
   },
   {
     name: 'New Train Tracker',
     href: 'https://traintracker.transitmatters.org',
-    blurb: 'New Orange, Red and Green Line trains as they come into service.',
+    blurb: 'New trains as they enter service.',
     group: 'transitmatters',
   },
   {
     name: 'MBTA Savant',
     href: 'https://github.com/skaplan-dev/mbta-savant',
-    blurb: 'Baseball Savant-style stat pages for MBTA vehicles.',
+    blurb: 'Baseball Savant, for MBTA vehicles.',
     group: 'personal',
   },
 ] satisfies Project[];
 
-/** Where to reach Seth: the icon links on the home page and in the post index. */
+/** Where to reach Seth: the icon links on the home page and at the top of each post. */
 export const contact = [
   { label: 'Email', href: 'mailto:sethkaplan73@gmail.com', icon: 'mail' },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/sethkaplan73', icon: 'linkedin' },

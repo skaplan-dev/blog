@@ -1,47 +1,183 @@
 ---
+/* A post, on the red line it left the home page on: this post is the stop in the middle, with the
+   newer post before it and the older one after, in the home page's order. */
 import { render } from 'astro:content';
-import type { Post } from '../lib/posts';
+import { profile } from '../lib/about';
 import { formatDay, isoDay } from '../lib/format';
+import { LINE_COLORS } from '../lib/lineColors';
+import { getPosts, postHref, type Post } from '../lib/posts';
+import { SITE_NAME } from '../lib/seo';
+import ContactLinks from './ContactLinks.astro';
 
 type Props = { post: Post };
 const { post } = Astro.props;
 const { Content } = await render(post);
+const day = isoDay(post.data.date);
+const posts = await getPosts();
+const here = posts.findIndex((p) => p.id === post.id);
+const neighbors = [
+  { side: 'newer', label: 'Newer post', post: here > 0 ? posts[here - 1] : undefined },
+  { side: 'older', label: 'Older post', post: posts[here + 1] },
+] as const;
 ---
 
-<article>
-  <div class="box">
-<table class="page-head">
-    <tbody>
-      <tr>
-        <td class="no">No. {String(post.data.no).padStart(2, '0')}</td>
-        <td>
-          <h1 class="title">{post.data.title}</h1>
-          {/* Phones hide the date and source cells, so they print under the title instead. */}
-          <p class="phone-meta mute">
-            <time datetime={isoDay(post.data.date)}>{formatDay(isoDay(post.data.date))}</time>{' · '}
-            {post.data.sourceHref ? <a href={post.data.sourceHref}>{post.data.source}</a> : post.data.source}
-          </p>
-        </td>
-        <td class="num wide"><time datetime={isoDay(post.data.date)}>{formatDay(isoDay(post.data.date))}</time></td>
-        <td class="num wide">{post.data.sourceHref ? <a href={post.data.sourceHref}>{post.data.source}</a> : post.data.source}</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-  <div class="prose">
-    <Content />
+<nav class="masthead" aria-label="Site" style={`--c: ${LINE_COLORS.red}`}>
+  <a class="home" href="/">
+    <img src={profile.photo} alt="" width="666" height="1000" />
+    <span>{SITE_NAME}</span>
+  </a>
+  <ContactLinks />
+  <div class="line">
+    <span class="node here" aria-hidden="true"></span>
+    {
+      neighbors.map(
+        (n) =>
+          n.post && (
+            <a class={`neighbor ${n.side}`} href={postHref(n.post)}>
+              <span class="node" aria-hidden="true" />
+              <span class="sr-only">{n.label}: </span>
+              {n.post.data.shortTitle ?? n.post.data.title}
+            </a>
+          ),
+      )
+    }
   </div>
+</nav>
+<article>
+  <header>
+    <h1>{post.data.title}</h1>
+    <p>
+      <time datetime={day}>{formatDay(day)}</time> ·{' '}
+      {post.data.sourceHref ? <a href={post.data.sourceHref}>{post.data.source}</a> : post.data.source}
+    </p>
+  </header>
+  <div class="prose"><Content /></div>
 </article>
 
 <style>
-  .phone-meta {
-    display: none;
-    margin-top: 6px;
+  article {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding-inline: 32px;
+  }
+  /* As wide as the page, for the track; its contents line up with the article. */
+  .masthead {
+    position: relative;
+    padding-inline: max(32px, calc((100% - 1240px) / 2 + 32px));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+    align-items: center;
+    padding-top: 20px;
+  }
+  .home {
+    justify-self: start;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-display);
+    font-size: var(--text-lead);
+    font-weight: var(--strong-weight);
+    text-decoration: none;
+  }
+  .home img {
+    width: 40px;
+    height: 50px;
+    object-fit: cover;
+    object-position: 50% 25%;
+  }
+  .home:hover span,
+  .neighbor:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  /* The track runs off both sides of the page. */
+  .line {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
+    column-gap: 16px;
+    margin-top: 24px;
+  }
+  .line::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 10px;
+    margin-top: 15px;
+    background: var(--c);
+  }
+  .node {
+    position: relative;
+    display: block;
+    width: 26px;
+    height: 26px;
+    border: 6px solid var(--c);
+    border-radius: 50%;
+    background: var(--paper);
+    transition: scale 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .neighbor:hover .node {
+    scale: 1.25;
+  }
+  .here {
+    grid-area: 1 / 2;
+    width: 40px;
+    height: 40px;
+    border-width: 8px;
+    background: var(--c);
+    box-shadow: inset 0 0 0 5px var(--paper);
+  }
+  .neighbor {
+    grid-row: 1;
+    padding-top: 7px;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+  .neighbor .node {
+    margin-bottom: 8px;
+  }
+  .newer {
+    grid-column: 1;
+    justify-self: start;
+  }
+  .older {
+    grid-column: 3;
+    justify-self: end;
+    text-align: right;
+  }
+  .older .node {
+    margin-left: auto;
+  }
+
+  header {
+    padding-top: 28px;
+    text-align: center;
+  }
+  h1 {
+    max-width: 16ch;
+    margin-inline: auto;
+    font-size: clamp(2.25rem, 1.2rem + 4vw, 4.5rem);
+    font-weight: var(--title-weight);
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+  header p {
+    margin-top: 14px;
     font-size: var(--text-meta);
+    color: var(--mute);
   }
   @media (max-width: 860px) {
-    .phone-meta {
-      display: block;
+    .masthead,
+    article {
+      padding-inline: 16px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .node {
+      transition: none;
     }
   }
 </style>

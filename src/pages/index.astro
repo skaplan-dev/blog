@@ -1,12 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import HomeMap from '../components/HomeMap.astro';
-import { getLines } from '../lib/home';
+import { getHome } from '../lib/home';
 import { AUTHOR, SITE_NAME } from '../lib/seo';
 
-const lines = await getLines();
+const home = await getHome();
 ---
 
-<Base title={`${SITE_NAME} · ${AUTHOR}`} current={{ kind: 'none' }} index={false} bleed>
-  <HomeMap lines={lines} />
+<Base title={`${SITE_NAME} · ${AUTHOR}`}>
+  <HomeMap home={home} />
 </Base>

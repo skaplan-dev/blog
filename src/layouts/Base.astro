@@ -2,15 +2,12 @@
 import '../styles/global.css';
 // Self-hosted face for the snow theme. Browsers only download it when a page renders it.
 import '@fontsource-variable/hanken-grotesk';
-import Index from '../components/Index.astro';
-import type { Current } from '../lib/nav';
 import { DEFAULT_THEME, resolveTheme, themeStyle, type Theme } from '../lib/themes';
 import { SITE_NAME, DEFAULT_DESCRIPTION, DEFAULT_IMAGE, personLd, type ShareImage } from '../lib/seo';
 
 type Props = {
   title: string;
   description?: string | undefined;
-  current: Current;
   /** Defaults to the site theme; posts pass their own. */
   theme?: Theme;
   /** Path of this page's canonical URL. Defaults to the page's own path. */
@@ -21,22 +18,15 @@ type Props = {
   type?: 'website' | 'article';
   /** Structured data for search engines (schema.org JSON-LD). Defaults to the site's Person. */
   jsonLd?: Record<string, unknown>;
-  /** Show the index column. The home page lists the posts itself, so it goes without. */
-  index?: boolean;
-  /** Drop the shell's width and padding so the page can run edge to edge. */
-  bleed?: boolean;
 };
 const {
   title,
   description = DEFAULT_DESCRIPTION,
-  current,
   theme = resolveTheme(DEFAULT_THEME),
   canonical = Astro.url.pathname,
   image = DEFAULT_IMAGE,
   type = 'website',
   jsonLd = personLd(Astro.site),
-  index = true,
-  bleed = false,
 } = Astro.props;
 const pageTitle = title.startsWith(SITE_NAME) ? title : `${title} · ${SITE_NAME}`;
 const url = new URL(canonical, Astro.site);
@@ -77,11 +67,8 @@ const imageUrl = new URL(image.src, Astro.site);
     <slot name="head" />
   </head>
   <body>
-    <div class:list={['shell', { solo: !index, bleed }]}>
-      {index && <Index current={current} />}
-      <main>
-        <slot />
-      </main>
-    </div>
+    <main>
+      <slot />
+    </main>
   </body>
 </html>

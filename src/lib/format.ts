@@ -4,10 +4,6 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 export const formatDay = (day: string): string =>
   `${Number(day.slice(8, 10))} ${MONTHS[Number(day.slice(5, 7)) - 1] ?? ''} ${day.slice(0, 4)}`;
 
-/** Date -> "11/26" (month/2-digit year), for the index. */
-export const formatIndexDate = (date: Date): string =>
-  `${String(date.getUTCMonth() + 1).padStart(2, '0')}/${String(date.getUTCFullYear()).slice(2)}`;
-
 export const isoDay = (date: Date): string => date.toISOString().slice(0, 10);
 
 /** "06:27" -> minutes after midnight. */

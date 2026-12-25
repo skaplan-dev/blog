@@ -1,0 +1,19 @@
+---
+/* One stop on the home page's map: its mark, name, picture, date and note. HomeMap.astro styles
+   it and draws the track through the mark. */
+import type { Stop } from '../lib/home';
+
+/** stop: on its line. change: the interchange. own: off the network, so no track reaches it. */
+type Props = { stop: Stop; mark?: 'stop' | 'change' | 'own' };
+const { stop, mark = 'stop' } = Astro.props;
+---
+
+<li class:list={['stop', stop.kind, mark]}>
+  <span class="node" data-mark={mark} aria-hidden="true"></span>
+  <h3>{stop.href ? <a href={stop.href}>{stop.name}</a> : stop.name}</h3>
+  {stop.still && <img class="still" src={stop.still.src} width={stop.still.width} height={stop.still.height} alt="" />}
+  <div class="under">
+    {stop.when && <span class="when">{stop.when}</span>}
+    <p>{stop.note}</p>
+  </div>
+</li>

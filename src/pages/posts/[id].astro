@@ -25,7 +25,6 @@ const jsonLd = postLd(Astro.site, {
 <Base
   title={post.data.title}
   description={post.data.description}
-  current={{ kind: 'post', id: post.id }}
   theme={postTheme(post)}
   type="article"
   image={image}

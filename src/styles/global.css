@@ -135,73 +135,33 @@ li {
   font-variant-numeric: proportional-nums;
 }
 
-/* ---------- shell ---------- */
-.shell {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
-  gap: 24px;
-  padding: 24px;
-  max-width: 1360px;
-  margin: 0 auto;
-  align-items: start;
-}
-
-/* One column, no index: the home page. */
-.shell.solo {
-  grid-template-columns: minmax(0, 1fr);
-  max-width: 760px;
-  padding-block: 64px;
-}
-
-/* Edge to edge: a page that draws its own frame. */
-.shell.bleed {
-  display: block;
-  max-width: none;
-  padding: 0;
-}
-
-/* ---------- page header row ---------- */
-.page-head td {
-  font-size: var(--text-meta);
-  vertical-align: middle;
-}
-.page-head .title {
-  font-size: var(--text-title);
-  font-weight: var(--title-weight);
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-}
-.page-head .no {
-  width: 64px;
-  white-space: nowrap;
-}
-
 /* ---------- post body ---------- */
 .prose {
-  margin-top: 20px;
+  margin-top: 32px;
+}
+/* One centered measure for all the words; figures run the full width. */
+.prose > :is(p, h2, ul, ol) {
+  max-width: 41rem;
+  margin-inline: auto;
 }
 .prose > p {
-  max-width: 66ch;
   margin-bottom: 16px;
 }
 .prose > p:first-of-type {
   font-size: var(--text-lead);
   line-height: 1.4;
   margin-bottom: 24px;
-  max-width: 58ch;
 }
 .prose > h2 {
   font-size: var(--text-lead);
   font-weight: var(--strong-weight);
   line-height: 1.25;
-  margin: 40px 0 12px;
+  margin-block: 40px 12px;
 }
 .prose ul,
 .prose ol {
-  margin: 0 0 12px 20px;
-  max-width: 62ch;
+  margin-bottom: 12px;
+  padding-left: 20px;
 }
 
 /* ---------- figures: a bordered box with a header row and a caption row ---------- */
@@ -245,20 +205,6 @@ li {
 }
 
 @media (max-width: 860px) {
-  .shell {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 12px;
-    gap: 16px;
-  }
-  .shell.solo {
-    padding: 32px 16px;
-  }
-  .shell.bleed {
-    padding: 0;
-  }
-  .page-head .wide {
-    display: none;
-  }
   td.num {
     white-space: normal;
     overflow-wrap: anywhere;
