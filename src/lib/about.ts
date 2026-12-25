@@ -43,7 +43,7 @@ export const projects = [
   },
   {
     name: 'Shutdown Tracker',
-    href: 'https://shutdowns.labs.transitmatters.org',
+    href: 'https://mbtashutdowns.info',
     blurb: 'Every planned subway shutdown.',
     group: 'transitmatters',
   },
@@ -55,7 +55,7 @@ export const projects = [
   },
   {
     name: 'MBTA Savant',
-    href: 'https://github.com/skaplan-dev/mbta-savant',
+    href: 'https://mbtasavant.com',
     blurb: 'Baseball Savant, for MBTA vehicles.',
     group: 'personal',
   },
